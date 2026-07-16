@@ -1,5 +1,5 @@
 require("dotenv").config();
-const TelegramBot = require("node-telegram-bot-api");
+const { TelegramBot } = require("node-telegram-bot-api");
 const { generateWallets } = require("./wallet");
 
 /* ===============================
@@ -36,7 +36,7 @@ bot.onText(/\/start/, (msg) => {
 
 bot.on("message", async (msg) => {
   const chatId = msg.chat.id;
-  if (!sessions[chatId] || msg.text.startsWith("/")) return;
+  if (!sessions[chatId] || typeof msg.text !== "string" || msg.text.startsWith("/")) return;
 
   const session = sessions[chatId];
 
@@ -47,7 +47,7 @@ bot.on("message", async (msg) => {
   }
 
   if (session.step === "count") {
-    const count = parseInt(msg.text);
+    const count = parseInt(msg.text, 10);
     if (isNaN(count) || count <= 0 || count > 100) {
       return bot.sendMessage(chatId, "Masukkan angka yang valid (1–100)");
     }
@@ -63,7 +63,17 @@ bot.on("message", async (msg) => {
     }
 
     const showPK = opt === "on";
-    const wallets = generateWallets(session.seed, session.count);
+
+    let wallets;
+    try {
+      wallets = generateWallets(session.seed, session.count);
+    } catch (err) {
+      delete sessions[chatId];
+      return bot.sendMessage(
+        chatId,
+        "Seed phrase tidak valid. Ketik /start untuk mencoba lagi."
+      );
+    }
 
     for (const w of wallets) {
       let message =
