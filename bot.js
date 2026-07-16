@@ -1,6 +1,7 @@
 require("dotenv").config();
 const TelegramBot = require("node-telegram-bot-api");
 const { generateWallets } = require("./wallet");
+const { MAX_WALLETS } = require("./constants");
 
 /* ===============================
    EXPRESS SERVER (ANTI SLEEP)
@@ -43,13 +44,13 @@ bot.on("message", async (msg) => {
   if (session.step === "seed") {
     session.seed = msg.text.trim();
     session.step = "count";
-    return bot.sendMessage(chatId, "Mau generate berapa wallet? (max 100)");
+    return bot.sendMessage(chatId, `Mau generate berapa wallet? (max ${MAX_WALLETS})`);
   }
 
   if (session.step === "count") {
     const count = parseInt(msg.text);
-    if (isNaN(count) || count <= 0 || count > 100) {
-      return bot.sendMessage(chatId, "Masukkan angka yang valid (1–100)");
+    if (isNaN(count) || count <= 0 || count > MAX_WALLETS) {
+      return bot.sendMessage(chatId, `Masukkan angka yang valid (1–${MAX_WALLETS})`);
     }
     session.count = count;
     session.step = "pk";

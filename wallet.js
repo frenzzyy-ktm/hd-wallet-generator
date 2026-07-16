@@ -1,14 +1,14 @@
 
 const { ethers } = require("ethers");
+const { MAX_WALLETS, DERIVATION_PATH_BASE } = require("./constants");
 
 function generateWallets(mnemonic, requestedCount = 1) {
-  const MAX = 100;
-  const count = Math.min(requestedCount, MAX);
+  const count = Math.min(requestedCount, MAX_WALLETS);
 
   const wallets = [];
 
   for (let i = 0; i < count; i++) {
-    const path = `m/44'/60'/0'/0/${i}`;
+    const path = `${DERIVATION_PATH_BASE}/${i}`;
     const wallet = ethers.Wallet.fromMnemonic(mnemonic, path);
 
     wallets.push({
