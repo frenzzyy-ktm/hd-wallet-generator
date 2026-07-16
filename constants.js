@@ -1,0 +1,4 @@
+const MAX_WALLETS = 100;
+const DERIVATION_PATH_BASE = "m/44'/60'/0'/0";
+
+module.exports = { MAX_WALLETS, DERIVATION_PATH_BASE };
